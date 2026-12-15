@@ -1,0 +1,6 @@
+{
+  "name": "প্রশ্নমেকার",
+  "description": "১ম–১০ম শ্রেণি এবং বিসিএস, প্রাইমারি, ব্যাংক ও এনটিআরসিএ পরীক্ষার জন্য এআই চালিত এক-ক্লিক প্রশ্নপত্র তৈরি, প্রশ্ন ব্যাংক ও কাস্টম পিডিএফ এক্সপোর্ট অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

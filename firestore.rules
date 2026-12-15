@@ -1,0 +1,179 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidBankQuestion(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.examMode in ['CLASS', 'JOB'] &&
+             data.classOrExam is string && data.classOrExam.size() >= 1 && data.classOrExam.size() <= 80 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+             data.topic is string && data.topic.size() <= 160 &&
+             data.questionType in ['MCQ', 'SHORT', 'CREATIVE', 'BROAD'] &&
+             data.questionText is string && data.questionText.size() >= 1 && data.questionText.size() <= 2000 &&
+             data.options is list && data.options.size() <= 5 && (data.options.size() == 0 || data.options[0] is string) &&
+             data.correctIndex is int && data.correctIndex >= -1 && data.correctIndex <= 4 &&
+             data.answerText is string && data.answerText.size() <= 3000 &&
+             data.explanation is string && data.explanation.size() <= 3000 &&
+             data.marks is number && data.marks >= 0 && data.marks <= 100 &&
+             data.difficulty in ['EASY', 'MEDIUM', 'HARD'] &&
+             data.source in ['MANUAL', 'FILE_IMPORT', 'AI_SAVED'] &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidQuestionPaper(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.examMode in ['CLASS', 'JOB'] &&
+             data.classOrExam is string && data.classOrExam.size() >= 1 && data.classOrExam.size() <= 80 &&
+             data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80 &&
+             data.topicSummary is string && data.topicSummary.size() <= 300 &&
+             data.examDuration is string && data.examDuration.size() <= 60 &&
+             data.totalMarks is number && data.totalMarks >= 0 && data.totalMarks <= 1000 &&
+             data.mcqOptionCount is int && data.mcqOptionCount >= 2 && data.mcqOptionCount <= 5 &&
+             data.optionLabelStyle in ['BANGLA', 'ENGLISH', 'NUMBER'] &&
+             data.sections is list && data.sections.size() <= 10 && (data.sections.size() == 0 || data.sections[0] is map) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserPreferences(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.institutionName is string && data.institutionName.size() <= 150 &&
+             data.institutionSubtitle is string && data.institutionSubtitle.size() <= 200 &&
+             data.logoLocalPath is string && data.logoLocalPath.size() <= 500 &&
+             data.watermarkEnabled is bool &&
+             data.watermarkText is string && data.watermarkText.size() <= 100 &&
+             data.watermarkOpacity is number && data.watermarkOpacity >= 0.02 && data.watermarkOpacity <= 0.5 &&
+             data.selectedFontKey in ['NOTO_SANS_BENGALI', 'NOTO_SERIF_BENGALI', 'HIND_SILIGURI', 'TIRO_BANGLA', 'BALOO_DA_2'] &&
+             data.themeKey in ['EMERALD', 'INDIGO', 'TERRACOTTA', 'VIOLET'] &&
+             data.darkModePreference in ['SYSTEM', 'LIGHT', 'DARK'] &&
+             data.defaultPaperSize in ['A4', 'LETTER', 'LEGAL'] &&
+             data.defaultOrientation in ['PORTRAIT', 'LANDSCAPE'] &&
+             data.defaultColumns is int && data.defaultColumns >= 1 && data.defaultColumns <= 3 &&
+             data.includeAnswerKey is bool &&
+             data.includeExplanations is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/questions/{questionId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(questionId);
+      allow create: if isOwner(userId) &&
+                       isValidId(questionId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'examMode', 'classOrExam', 'subject', 'topic',
+                         'questionType', 'questionText', 'options', 'correctIndex',
+                         'answerText', 'explanation', 'marks', 'difficulty', 'source',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'examMode', 'classOrExam', 'subject', 'topic',
+                         'questionType', 'questionText', 'options', 'correctIndex',
+                         'answerText', 'explanation', 'marks', 'difficulty', 'source',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidBankQuestion(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(questionId) &&
+                       isValidBankQuestion(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'examMode', 'classOrExam', 'subject', 'topic',
+                         'questionType', 'questionText', 'options', 'correctIndex',
+                         'answerText', 'explanation', 'marks', 'difficulty', 'source',
+                         'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(questionId);
+    }
+
+    match /users/{userId}/papers/{paperId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(paperId);
+      allow create: if isOwner(userId) &&
+                       isValidId(paperId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'title', 'examMode', 'classOrExam', 'subject',
+                         'topicSummary', 'examDuration', 'totalMarks', 'mcqOptionCount',
+                         'optionLabelStyle', 'sections', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'title', 'examMode', 'classOrExam', 'subject',
+                         'topicSummary', 'examDuration', 'totalMarks', 'mcqOptionCount',
+                         'optionLabelStyle', 'sections', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidQuestionPaper(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(paperId) &&
+                       isValidQuestionPaper(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'examMode', 'classOrExam', 'subject',
+                         'topicSummary', 'examDuration', 'totalMarks', 'mcqOptionCount',
+                         'optionLabelStyle', 'sections', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(paperId);
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(settingId);
+      allow create: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'institutionName', 'institutionSubtitle', 'logoLocalPath',
+                         'watermarkEnabled', 'watermarkText', 'watermarkOpacity',
+                         'selectedFontKey', 'themeKey', 'darkModePreference',
+                         'defaultPaperSize', 'defaultOrientation', 'defaultColumns',
+                         'includeAnswerKey', 'includeExplanations', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'institutionName', 'institutionSubtitle', 'logoLocalPath',
+                         'watermarkEnabled', 'watermarkText', 'watermarkOpacity',
+                         'selectedFontKey', 'themeKey', 'darkModePreference',
+                         'defaultPaperSize', 'defaultOrientation', 'defaultColumns',
+                         'includeAnswerKey', 'includeExplanations', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserPreferences(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(settingId) &&
+                       isValidUserPreferences(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'institutionName', 'institutionSubtitle', 'logoLocalPath',
+                         'watermarkEnabled', 'watermarkText', 'watermarkOpacity',
+                         'selectedFontKey', 'themeKey', 'darkModePreference',
+                         'defaultPaperSize', 'defaultOrientation', 'defaultColumns',
+                         'includeAnswerKey', 'includeExplanations', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(settingId);
+    }
+  }
+}

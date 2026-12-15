@@ -1,0 +1,292 @@
+{
+  "entities": {
+    "BankQuestion": {
+      "title": "BankQuestion",
+      "description": "A user-authored, imported, or AI-saved question stored in the personal question bank.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "examMode": {
+          "type": "string",
+          "enum": ["CLASS", "JOB"],
+          "description": "Whether the question targets Class 1-10 or Job Exams."
+        },
+        "classOrExam": {
+          "type": "string",
+          "description": "Class level (1-10) or Job exam category (BCS, Primary, Bank, NTRCA)."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Subject name."
+        },
+        "topic": {
+          "type": "string",
+          "description": "Chapter or syllabus topic."
+        },
+        "questionType": {
+          "type": "string",
+          "enum": ["MCQ", "SHORT", "CREATIVE", "BROAD"],
+          "description": "Format of the question."
+        },
+        "questionText": {
+          "type": "string",
+          "description": "Main prompt or stem of the question."
+        },
+        "options": {
+          "type": "array",
+          "description": "MCQ options list (0 to 5 strings)."
+        },
+        "correctIndex": {
+          "type": "integer",
+          "description": "Zero-based index of the correct option for MCQ, or -1 for written questions."
+        },
+        "answerText": {
+          "type": "string",
+          "description": "Written answer or summary answer."
+        },
+        "explanation": {
+          "type": "string",
+          "description": "Detailed explanation of the answer."
+        },
+        "marks": {
+          "type": "number",
+          "description": "Mark value assigned to the question."
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["EASY", "MEDIUM", "HARD"],
+          "description": "Difficulty level."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["MANUAL", "FILE_IMPORT", "AI_SAVED"],
+          "description": "Origin of the question."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "examMode",
+        "classOrExam",
+        "subject",
+        "topic",
+        "questionType",
+        "questionText",
+        "options",
+        "correctIndex",
+        "answerText",
+        "explanation",
+        "marks",
+        "difficulty",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuestionPaper": {
+      "title": "QuestionPaper",
+      "description": "A generated or manually assembled exam question paper with structured sections.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "title": {
+          "type": "string",
+          "description": "Exam paper title."
+        },
+        "examMode": {
+          "type": "string",
+          "enum": ["CLASS", "JOB"],
+          "description": "Exam mode."
+        },
+        "classOrExam": {
+          "type": "string",
+          "description": "Class or job exam name."
+        },
+        "subject": {
+          "type": "string",
+          "description": "Primary subject."
+        },
+        "topicSummary": {
+          "type": "string",
+          "description": "Syllabus or topic summary."
+        },
+        "examDuration": {
+          "type": "string",
+          "description": "Exam duration text."
+        },
+        "totalMarks": {
+          "type": "number",
+          "description": "Total marks of the paper."
+        },
+        "mcqOptionCount": {
+          "type": "integer",
+          "description": "Number of options per MCQ (2-5)."
+        },
+        "optionLabelStyle": {
+          "type": "string",
+          "enum": ["BANGLA", "ENGLISH", "NUMBER"],
+          "description": "Label style for MCQ options."
+        },
+        "sections": {
+          "type": "array",
+          "description": "Structured list of exam sections containing questions."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "userId",
+        "title",
+        "examMode",
+        "classOrExam",
+        "subject",
+        "topicSummary",
+        "examDuration",
+        "totalMarks",
+        "mcqOptionCount",
+        "optionLabelStyle",
+        "sections",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Institution branding, watermark, font, PDF layout, and theme preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "institutionName": {
+          "type": "string",
+          "description": "Institution header name."
+        },
+        "institutionSubtitle": {
+          "type": "string",
+          "description": "Institution address or subtitle."
+        },
+        "logoLocalPath": {
+          "type": "string",
+          "description": "App-private path to the chosen institution logo image."
+        },
+        "watermarkEnabled": {
+          "type": "boolean",
+          "description": "Whether watermark rendering is enabled."
+        },
+        "watermarkText": {
+          "type": "string",
+          "description": "Diagonal watermark text."
+        },
+        "watermarkOpacity": {
+          "type": "number",
+          "description": "Watermark opacity between 0.02 and 0.50."
+        },
+        "selectedFontKey": {
+          "type": "string",
+          "enum": ["NOTO_SANS_BENGALI", "NOTO_SERIF_BENGALI", "HIND_SILIGURI", "TIRO_BANGLA", "BALOO_DA_2"],
+          "description": "Selected Bengali font family key."
+        },
+        "themeKey": {
+          "type": "string",
+          "enum": ["EMERALD", "INDIGO", "TERRACOTTA", "VIOLET"],
+          "description": "Selected Material 3 color theme key."
+        },
+        "darkModePreference": {
+          "type": "string",
+          "enum": ["SYSTEM", "LIGHT", "DARK"],
+          "description": "Dark theme mode preference."
+        },
+        "defaultPaperSize": {
+          "type": "string",
+          "enum": ["A4", "LETTER", "LEGAL"],
+          "description": "Default PDF page size."
+        },
+        "defaultOrientation": {
+          "type": "string",
+          "enum": ["PORTRAIT", "LANDSCAPE"],
+          "description": "Default PDF orientation."
+        },
+        "defaultColumns": {
+          "type": "integer",
+          "description": "Default PDF column count (1-3)."
+        },
+        "includeAnswerKey": {
+          "type": "boolean",
+          "description": "Include answer key section in PDF and preview."
+        },
+        "includeExplanations": {
+          "type": "boolean",
+          "description": "Include detailed explanations in answer section."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "userId",
+        "institutionName",
+        "institutionSubtitle",
+        "logoLocalPath",
+        "watermarkEnabled",
+        "watermarkText",
+        "watermarkOpacity",
+        "selectedFontKey",
+        "themeKey",
+        "darkModePreference",
+        "defaultPaperSize",
+        "defaultOrientation",
+        "defaultColumns",
+        "includeAnswerKey",
+        "includeExplanations",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/BankQuestion" },
+      "description": "User's personal question bank collection."
+    },
+    "/users/{userId}/papers/{paperId}": {
+      "schema": { "$ref": "#/entities/QuestionPaper" },
+      "description": "User's saved question papers collection."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "User's institution branding, PDF layout, font, and theme settings."
+    }
+  }
+}
